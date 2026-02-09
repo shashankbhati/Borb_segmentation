@@ -506,10 +506,16 @@ def overlay_two_model_masks(folder_of_images,
 
         # ---- convert area mask to light blue visualization
         blue_color = tf.constant([0, 200, 255], dtype=tf.uint8)
-        image_with_area = tf.where(mask_area, blue_color, image)
+# ---- get boundary of AREA mask
+        area_boundary = extract_mask_boundary(mask_area)
 
-        # ---- overlay RED boundaries on top
-        final_overlay = tf.where(mask_bound, red_color, image_with_area)
+# ---- show ONLY boundary in blue (instead of full area)
+        blue_color = tf.constant([0, 200, 255], dtype=tf.uint8)
+        image_with_area_boundary = tf.where(area_boundary, blue_color, image)
+
+# ---- overlay RED grain boundaries from boundary model
+        final_overlay = tf.where(mask_bound, red_color, image_with_area_boundary)
+
         
         import matplotlib.pyplot as plt
 
